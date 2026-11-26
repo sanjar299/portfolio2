@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Глазурь — керамика ручной работы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f9;--surface:#fff;--ink:#1c2740;--muted:#667085;--line:#dde1e8;
+  --accent:#1f6f6b;--accent-ink:#fff;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12172a;--surface:#1b2238;--ink:#eef1f7;--muted:#9aa4b8;--line:#2c3550;--accent:#5fc4bd;--accent-ink:#0f1a2b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12172a;--surface:#1b2238;--ink:#eef1f7;--muted:#9aa4b8;--line:#2c3550;--accent:#5fc4bd;--accent-ink:#0f1a2b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Onest,system-ui,sans-serif}
+h1,h2,h3{font-family:Unbounded,Onest,sans-serif;font-weight:700;line-height:1.15;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-family:Unbounded,sans-serif;font-weight:700;font-size:20px;text-decoration:none}
+nav a{margin-right:18px;text-decoration:none;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--ink)}
+.cartbtn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;font:600 15px Onest,sans-serif;cursor:pointer}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding:48px 0 56px}
+.hero h1{font-size:clamp(32px,5.5vw,56px)}
+.hero p{color:var(--muted);font-size:18px;max-width:46ch;margin:18px 0 26px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:13px 22px;font:600 16px Onest,sans-serif;text-decoration:none;cursor:pointer}
+.stack{position:relative;height:300px}
+.stack svg{position:absolute;width:56%;height:auto}
+.stack .a{left:0;top:30px;color:#1f6f6b}.stack .b{right:0;top:0;color:#e0a82e}.stack .c{left:22%;bottom:-6px;color:#c5524a}
+section{padding:40px 0}
+.sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.sechead h2{font-size:clamp(24px,3.5vw,32px)}
+.filters button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;margin-left:6px;font:500 14px Onest,sans-serif;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:1/1;display:grid;place-items:center}
+.pic svg{width:58%;height:auto}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info h3{font-size:16px;font-family:Onest,sans-serif;font-weight:600}
+.info small{color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px}
+.price{font-weight:600}
+.add{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;font:600 14px Onest,sans-serif;cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px}
+.facts h3{font-size:17px;margin-bottom:6px}
+.facts p{margin:0;color:var(--muted)}
+.contact{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer{padding:28px 0 40px;color:var(--muted);font-size:14px}
+/* cart drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--surface);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);z-index:20}
+.drawer.open{transform:none}
+.drawer header{padding:0 0 12px}
+.drawer h2{font-size:20px}
+.close{background:none;border:0;color:var(--ink);font-size:26px;cursor:pointer;line-height:1}
+#items{flex:1;overflow:auto;margin:0;padding:0;list-style:none}
+#items li{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.qty button{width:28px;height:28px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.qty span{display:inline-block;min-width:24px;text-align:center}
+.total{display:flex;justify-content:space-between;font-weight:600;font-size:18px;padding:14px 0}
+.empty{color:var(--muted);padding:20px 0}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.veil.open{opacity:1;pointer-events:auto}
+#msg{margin-top:10px;color:var(--accent);font-weight:500;min-height:1.4em}
+@media (max-width:760px){.hero{grid-template-columns:1fr}.stack{height:240px}nav{display:none}.filters button:first-child{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.drawer,.veil{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#top">Глазурь</a>
+    <nav><a href="#catalog">Каталог</a><a href="#about">О мастерской</a><a href="#contact">Контакты</a></nav>
+    <button class="cartbtn" id="openCart" aria-label="Открыть корзину">Корзина · <span id="count">0</span></button>
+  </header>
+
+  <div class="hero" id="top">
+    <div>
+      <h1>Посуда, которую хочется держать в руках</h1>
+      <p>Кружки, тарелки и вазы из глины, сделанные вручную небольшими партиями. У каждой вещи свой оттенок глазури.</p>
+      <a class="btn" href="#catalog">Смотреть каталог</a>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <svg class="a" viewBox="0 0 100 100"><path d="M18 24h52v40a20 20 0 0 1-20 20H38a20 20 0 0 1-20-20z" fill="currentColor"/><path d="M70 34h8a12 12 0 0 1 0 28h-8" fill="none" stroke="currentColor" stroke-width="7"/></svg>
+      <svg class="b" viewBox="0 0 100 100"><path d="M34 10h32l-4 22c18 8 20 30 8 50-4 6-8 8-14 8h-12c-6 0-10-2-14-8-12-20-10-42 8-50z" fill="currentColor"/></svg>
+      <svg class="c" viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="44" ry="14" fill="currentColor"/><ellipse cx="50" cy="54" rx="30" ry="8" fill="rgba(255,255,255,.3)"/></svg>
+    </div>
+  </div>
+
+  <section id="catalog">
+    <div class="sechead">
+      <h2>Каталог</h2>
+      <div class="filters" role="group" aria-label="Фильтр по категории"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="about">
+    <div class="facts">
+      <div><h3>Ручная работа</h3><p>Каждое изделие лепится и обжигается в нашей мастерской в Бишкеке.</p></div>
+      <div><h3>Безопасная глазурь</h3><p>Посуду можно мыть в посудомоечной машине и греть в микроволновке.</p></div>
+      <div><h3>Доставка и обмен</h3><p>Доставляем по городу за 1–2 дня. Если вещь разбилась в пути, заменим бесплатно.</p></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact">
+      <div><h2 style="font-size:22px">Хотите заказ на свадьбу или офис?</h2><p style="margin:8px 0 0;color:var(--muted)">Сделаем набор в нужном цвете. Ответим в течение дня.</p></div>
+      <a class="btn" href="mailto:hello@glazur.example">Написать нам</a>
+    </div>
+  </section>
+  <footer>© 2026 Глазурь. Демо-страница: корзина работает, оплата не подключена.</footer>
+</div>
+
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" aria-label="Корзина" aria-hidden="true">
+  <header><h2>Ваша корзина</h2><button class="close" id="closeCart" aria-label="Закрыть корзину">×</button></header>
+  <ul id="items"></ul>
+  <div class="total"><span>Итого</span><span id="sum">0 сом</span></div>
+  <button class="btn" id="checkout">Оформить заказ</button>
+  <div id="msg" role="status"></div>
+</aside>
+
+<script>
+var PRODUCTS=[
+ {id:1,name:"Кружка «Морская»",cat:"Кружки",note:"300 мл",price:1200,color:"#1f6f6b",shape:"mug"},
+ {id:2,name:"Кружка «Охра»",cat:"Кружки",note:"300 мл",price:1200,color:"#e0a82e",shape:"mug"},
+ {id:3,name:"Ваза «Капля»",cat:"Вазы",note:"высота 22 см",price:2800,color:"#c5524a",shape:"vase"},
+ {id:4,name:"Ваза «Туман»",cat:"Вазы",note:"высота 18 см",price:2400,color:"#7d8fa9",shape:"vase"},
+ {id:5,name:"Тарелка «Дюна»",cat:"Тарелки",note:"диаметр 24 см",price:1500,color:"#b98a5b",shape:"plate"},
+ {id:6,name:"Тарелка «Ночь»",cat:"Тарелки",note:"диаметр 24 см",price:1500,color:"#2a3560",shape:"plate"}
+];
+var SHAPES={
+ mug:'<svg viewBox="0 0 100 100"><path d="M18 24h52v40a20 20 0 0 1-20 20H38a20 20 0 0 1-20-20z" fill="currentColor"/><path d="M70 34h8a12 12 0 0 1 0 28h-8" fill="none" stroke="currentColor" stroke-width="7"/></svg>',
+ vase:'<svg viewBox="0 0 100 100"><path d="M34 10h32l-4 22c18 8 20 30 8 50-4 6-8 8-14 8h-12c-6 0-10-2-14-8-12-20-10-42 8-50z" fill="currentColor"/></svg>',
+ plate:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="44" ry="14" fill="currentColor"/><ellipse cx="50" cy="56" rx="30" ry="8" fill="rgba(255,255,255,.3)"/></svg>'
+};
+var cart={},filter="Все";
+function money(n){return n.toLocaleString("ru-RU")+" сом"}
+function renderFilters(){
+  var cats=["Все"].concat(PRODUCTS.map(function(p){return p.cat}).filter(function(c,i,a){return a.indexOf(c)===i}));
+  var box=document.querySelector(".filters");box.innerHTML="";
+  cats.forEach(function(c){var b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",c===filter);b.onclick=function(){filter=c;renderFilters();renderGrid()};box.appendChild(b)});
+}
+function renderGrid(){
+  var g=document.getElementById("grid");g.innerHTML="";
+  PRODUCTS.filter(function(p){return filter==="Все"||p.cat===filter}).forEach(function(p){
+    var d=document.createElement("article");d.className="card";
+    d.innerHTML='<div class="pic" style="background:'+p.color+'22;color:'+p.color+'">'+SHAPES[p.shape]+'</div><div class="info"><h3>'+p.name+'</h3><small>'+p.note+'</small><div class="row"><span class="price">'+money(p.price)+'</span><button class="add">В корзину</button></div></div>';
+    d.querySelector(".add").onclick=function(){cart[p.id]=(cart[p.id]||0)+1;renderCart();open(true)};
+    g.appendChild(d);
+  });
+}
+function renderCart(){
+  var ul=document.getElementById("items"),n=0,sum=0;ul.innerHTML="";
+  PRODUCTS.forEach(function(p){
+    var q=cart[p.id];if(!q)return;n+=q;sum+=q*p.price;
+    var li=document.createElement("li");
+    li.innerHTML='<div><div>'+p.name+'</div><small style="color:var(--muted)">'+money(p.price)+'</small></div><div class="qty"><button aria-label="Меньше">−</button><span>'+q+'</span><button aria-label="Больше">+</button></div>';
+    var b=li.querySelectorAll("button");
+    b[0].onclick=function(){cart[p.id]--;if(!cart[p.id])delete cart[p.id];renderCart()};
+    b[1].onclick=function(){cart[p.id]++;renderCart()};
+    ul.appendChild(li);
+  });
+  if(!n){ul.innerHTML='<li class="empty">Корзина пуста. Добавьте что-нибудь из каталога.</li>'}
+  document.getElementById("count").textContent=n;
+  document.getElementById("sum").textContent=money(sum);
+  document.getElementById("checkout").disabled=!n;
+}
+function open(v){
+  document.getElementById("drawer").classList.toggle("open",v);
+  document.getElementById("veil").classList.toggle("open",v);
+  document.getElementById("drawer").setAttribute("aria-hidden",!v);
+  if(v)document.getElementById("msg").textContent="";
+}
+document.getElementById("openCart").onclick=function(){open(true)};
+document.getElementById("closeCart").onclick=function(){open(false)};
+document.getElementById("veil").onclick=function(){open(false)};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")open(false)});
+document.getElementById("checkout").onclick=function(){
+  cart={};renderCart();
+  document.getElementById("msg").textContent="Заказ принят. Мы свяжемся с вами для подтверждения.";
+};
+renderFilters();renderGrid();renderCart();
+</script>
+</body>
+</html>
